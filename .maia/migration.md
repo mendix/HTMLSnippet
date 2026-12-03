@@ -6,8 +6,10 @@ Before you change anything, tell the user what you will create and replace for e
 
 ## Prerequisites
 
-- The app needs the HTML Element widget for `html` instances and the Events widget for `js` and `jsjQuery` instances. If a widget is missing, tell the user to add it from the Marketplace first. Events needs Mendix 9.24 or later, HTML Element 9.12 or later.
-- JavaScript actions run only in nanoflows. Events can call a nanoflow on load.
+- Check which widgets the app has before you start. `html` instances need HTML Element. `js` and `jsjQuery` instances need the Events widget. If one is missing, tell the user to download it from the Marketplace and add it to the app, then continue:
+    - Events (Mendix 9.24 or later): https://marketplace.mendix.com/link/component/224259
+    - HTML Element (Mendix 9.12 or later): https://marketplace.mendix.com/link/component/204843
+- A JavaScript action runs only when a nanoflow calls it. The Events widget runs that nanoflow when the page loads, as the snippet did. Without the Events widget, the migrated code never runs.
 
 ## Triage for `js` and `jsjQuery`
 
@@ -39,6 +41,8 @@ HTML rules:
 
 ## Recipe: `js` or `jsjQuery` to JavaScript action
 
+The result has three parts, and all three are required: the JavaScript action (the code), a nanoflow (calls the action), and an Events widget on the page (runs the nanoflow on page load). Tell the user about all three before you start.
+
 Use names from the page and widget, for example JS_Home_Snippet1 and ACT_Home_Snippet1_OnLoad, in the page's module.
 
 1. Create a JavaScript action:
@@ -48,9 +52,11 @@ Use names from the page and widget, for example JS_Home_Snippet1 and ACT_Home_Sn
     - User code: the snippet code, rewritten with the code rules below.
 2. Create a nanoflow that calls the JavaScript action. If the action has an Object parameter, give the nanoflow a parameter of that entity and pass it through.
 3. Allow every module role that can open the page to run the nanoflow.
-4. Replace the snippet, in the same position, with an Events widget:
+4. Replace the snippet, in the same position, with an Events widget (com.mendix.widget.web.events.Events). This step is required: it is what runs the code on page load.
     - `onComponentLoad` = call the nanoflow. For the Context variant, place it in the same data view and pass the data view object.
     - `componentLoadDelay` = `0`, `componentLoadRepeat` = `false`.
+    - Do not use a page-open microflow, a button or a data source nanoflow as the trigger instead.
+    - If the app doesn't have the Events widget, keep the snippet in place for now. Tell the user to download Events (https://marketplace.mendix.com/link/component/224259), and that the nanoflow will not run on page load until the Events widget replaces the snippet.
 5. If `refreshOnContextUpdate` = `true`: the snippet re-ran on any change of the object. Events can only watch one attribute: ask the user which one, then set `onEventChangeAttribute` to it and `onEventChange` to the same nanoflow.
 6. If `onclickmf` is set: Events has no click event. Tell the user, and suggest an action button or an HTML Element with an `onClick` event.
 
@@ -67,6 +73,7 @@ Use names from the page and widget, for example JS_Home_Snippet1 and ACT_Home_Sn
 
 ## After migrating
 
+- Check that every migrated `js` or `jsjQuery` instance has an Events widget in its place whose `onComponentLoad` calls the new nanoflow. If one is missing, the code never runs: add it.
 - Check the project for errors.
 - Tell the user what to test at runtime: the page shows or does what it did before, with no console errors. Ask them to test two cases that are not confirmed yet: the action runs again when they navigate away and back, and (for the Context variant with `refreshOnContextChange` = `true`) when the data view gets a different object.
 - When no HTMLSnippet or HTMLSnippet with Context instance is left on any page, snippet or layout, tell the user to remove HTMLSnippet.mpk from the widgets folder. Until then the widget code, including eval, stays in the app.

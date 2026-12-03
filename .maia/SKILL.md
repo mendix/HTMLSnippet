@@ -1,6 +1,6 @@
 ---
 name: html-snippet
-description: The legacy HTML / JavaScript Snippet widget (HTMLSnippet.widget.HTMLSnippet and HTMLSnippet.widget.HTMLSnippetContext), and how to migrate it to HTML Element and JavaScript actions. Use when a page contains an HTML snippet or JavaScript snippet, when the user asks to migrate, replace or remove HTMLSnippet, to run JavaScript or jQuery on a page, or about a CWE-95 / eval security finding.
+description: The legacy HTML / JavaScript Snippet widget (HTMLSnippet.widget.HTMLSnippet and HTMLSnippet.widget.HTMLSnippetContext), and how to migrate it to HTML Element and JavaScript actions. Use when a page contains an HTML snippet or JavaScript snippet, when the user asks to migrate, replace or remove HTMLSnippet, to convert a JavaScript snippet to a JavaScript action, to run JavaScript or jQuery on page load (with the Events widget), or about a CWE-95 / eval security finding.
 ---
 
 # HTML / JavaScript Snippet
@@ -9,11 +9,23 @@ Legacy Dojo widget that shows a piece of HTML or runs a piece of JavaScript on a
 
 ## When to use
 
-- Do not add a new HTML Snippet. Use the replacement instead:
-    - To show HTML: HTML Element (com.mendix.widget.web.htmlelement.HTMLElement).
-    - To run JavaScript: a JavaScript action, called from a nanoflow, triggered on page load by the Events widget (com.mendix.widget.web.events.Events).
+- Do not add a new HTML Snippet. Use the replacement in "Migration in short".
 - When the user asks to migrate or replace existing snippets, follow [migration.md](migration.md).
 - When the user asks to change an existing snippet and does not want to migrate, edit it in place with the rules below, and mention that the widget is deprecated.
+
+## Migration in short
+
+| The snippet's `contenttype` | Replace it with                                                                                                                            |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `html`                      | An HTML Element widget (com.mendix.widget.web.htmlelement.HTMLElement), in the same place on the page.                                     |
+| `js` or `jsjQuery`          | Three parts, all required: a JavaScript action, a nanoflow that calls it, and an Events widget (com.mendix.widget.web.events.Events) in the same place on the page, with its On component load action calling that nanoflow. |
+
+- A JavaScript action never runs on its own. It runs only when a nanoflow calls it, and the nanoflow runs only when something triggers it. The snippet ran when the page loaded, so the Events widget is the trigger. A JavaScript migration is not done until the Events widget is on the page.
+- Always recommend the Events widget as the trigger. Do not use a microflow that opens the page, a button, or a data source nanoflow in its place: they change when, or whether, the code runs.
+- Before placing the widgets, check that the app has them. If not, tell the user to download them from the Marketplace, then continue:
+    - Events (Mendix 9.24 or later): https://marketplace.mendix.com/link/component/224259
+    - HTML Element (Mendix 9.12 or later): https://marketplace.mendix.com/link/component/204843
+- If the user can't add the Events widget, still create the JavaScript action and nanoflow, leave the snippet in place, and tell the user that the page needs the Events widget to run the nanoflow on load.
 
 ## Reading an existing instance
 

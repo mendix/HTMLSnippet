@@ -319,6 +319,7 @@ Studio Pro's Maia agent reads the `.maia/` folder of every widget package in an 
 - `.maia/migration.md`: triage and step-by-step migration to HTML Element and JavaScript actions, written as model changes for Maia.
 - `webpack.config.js` copies `.maia/` to the root of the mpk.
 - `npm run check-maia` (`scripts/check-maia.js`) validates both files against the widget XMLs, and the HTML Element and Events XMLs in `../web-widgets`.
+- Tested in Studio Pro (2026-12-03): converting a JavaScript snippet, Maia created the JavaScript action but did not recommend the Events widget as the page-load trigger. The trigger was then only in `migration.md` (step 4), with no Marketplace link. `SKILL.md` now states the three required parts, that an action never runs on its own, and the Marketplace links for Events (224259) and HTML Element (204843). Retest after changes to these files.
 - To update them, follow `.agents/skills/write-maia-skill/SKILL.md`. When this file learns something new (for example an item in section 10 is tested), carry it over.
 
 ## Sources
