@@ -311,6 +311,16 @@ Not verified: whether `widgets.js` omits a widget that is installed but unused; 
 - Decide what to offer for snippets that need cleanup or render DOM.
 - No reusable migration tooling or user-facing guide has been written yet.
 
+## 11. Maia skill
+
+Studio Pro's Maia agent reads the `.maia/` folder of every widget package in an app. This repository ships one, built from sections 1, 3 and 5 to 9 above:
+
+- `.maia/SKILL.md`: how to read an existing instance, and rules, including CWE-95.
+- `.maia/migration.md`: triage and step-by-step migration to HTML Element and JavaScript actions, written as model changes for Maia.
+- `webpack.config.js` copies `.maia/` to the root of the mpk.
+- `npm run check-maia` (`scripts/check-maia.js`) validates both files against the widget XMLs, and the HTML Element and Events XMLs in `../web-widgets`.
+- To update them, follow `.agents/skills/write-maia-skill/SKILL.md`. When this file learns something new (for example an item in section 10 is tested), carry it over.
+
 ## Sources
 
 The repositories below are public on GitHub. On the machine where this was written they were also checked out next to this repository (`../web-widgets`, `../docs`); clone them if they are missing.
