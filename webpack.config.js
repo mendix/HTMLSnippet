@@ -27,7 +27,14 @@ const widgetVersion = package.version;
     plugins: [
         new webpack.LoaderOptionsPlugin({ debug: true }),
         new CleanWebpackPlugin({ cleanOnceBeforeBuildPatterns: "dist/tmp" }),
-        new CopyWebpackPlugin([ {context: "src", from: "**/*.xml", debug: true} ], { copyUnmodified: true }),
+        new CopyWebpackPlugin(
+            [
+                { context: "src", from: "**/*.xml", debug: true },
+                // Maia skill files, read by Studio Pro's Maia agent from the mpk
+                { from: ".maia", to: ".maia" }
+            ],
+            { copyUnmodified: true }
+        ),
         new ZipPlugin({ path: `../../${widgetVersion}`, filename: widgetName, extension: "mpk" })
     ]
 };
