@@ -28,6 +28,7 @@
     },
     "scripts": {
         "dev": "webpack --config=webpack.config.dev.js",
-        "build": "webpack"
+        "build": "webpack",
+        "check-maia": "node scripts/check-maia.js"
     }
 }
